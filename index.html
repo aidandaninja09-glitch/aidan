@@ -1,0 +1,52 @@
+import { useState } from 'react';
+
+export default function PolygonClicker() {
+  const [sides, setSides] = useState(3);
+  
+  const handleClick = () => {
+    setSides(prev => prev + 1);
+  };
+  
+  const createPolygonPoints = (sides, centerX, centerY, radius) => {
+    const points = [];
+    for (let i = 0; i < sides; i++) {
+      const angle = (i * 2 * Math.PI / sides) - Math.PI / 2;
+      const x = centerX + radius * Math.cos(angle);
+      const y = centerY + radius * Math.sin(angle);
+      points.push(`${x},${y}`);
+    }
+    return points.join(' ');
+  };
+  
+  return (
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-purple-100 to-blue-100">
+      <div className="text-center mb-8">
+        <h1 className="text-4xl font-bold text-gray-800 mb-2">Interactive Polygon</h1>
+        <p className="text-xl text-gray-600">Current sides: {sides}</p>
+        <p className="text-sm text-gray-500 mt-2">Click the polygon to add more sides!</p>
+      </div>
+      
+      <svg 
+        width="400" 
+        height="400" 
+        onClick={handleClick}
+        className="cursor-pointer transition-transform hover:scale-105"
+      >
+        <polygon
+          points={createPolygonPoints(sides, 200, 200, 150)}
+          fill="rgba(99, 102, 241, 0.7)"
+          stroke="rgb(67, 56, 202)"
+          strokeWidth="3"
+          className="transition-all duration-300"
+        />
+      </svg>
+      
+      <button
+        onClick={() => setSides(3)}
+        className="mt-8 px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+      >
+        Reset to Triangle
+      </button>
+    </div>
+  );
+}
