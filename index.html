@@ -1,52 +1,133 @@
-import { useState } from 'react';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Polygon</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-export default function PolygonClicker() {
-  const [sides, setSides] = useState(3);
-  
-  const handleClick = () => {
-    setSides(prev => prev + 1);
-  };
-  
-  const createPolygonPoints = (sides, centerX, centerY, radius) => {
-    const points = [];
-    for (let i = 0; i < sides; i++) {
-      const angle = (i * 2 * Math.PI / sides) - Math.PI / 2;
-      const x = centerX + radius * Math.cos(angle);
-      const y = centerY + radius * Math.sin(angle);
-      points.push(`${x},${y}`);
-    }
-    return points.join(' ');
-  };
-  
-  return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-purple-100 to-blue-100">
-      <div className="text-center mb-8">
-        <h1 className="text-4xl font-bold text-gray-800 mb-2">Interactive Polygon</h1>
-        <p className="text-xl text-gray-600">Current sides: {sides}</p>
-        <p className="text-sm text-gray-500 mt-2">Click the polygon to add more sides!</p>
-      </div>
-      
-      <svg 
-        width="400" 
-        height="400" 
-        onClick={handleClick}
-        className="cursor-pointer transition-transform hover:scale-105"
-      >
-        <polygon
-          points={createPolygonPoints(sides, 200, 200, 150)}
-          fill="rgba(99, 102, 241, 0.7)"
-          stroke="rgb(67, 56, 202)"
-          strokeWidth="3"
-          className="transition-all duration-300"
-        />
-      </svg>
-      
-      <button
-        onClick={() => setSides(3)}
-        className="mt-8 px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
-      >
-        Reset to Triangle
-      </button>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .info {
+            font-size: 1.3rem;
+            color: #34495e;
+            margin-bottom: 0.5rem;
+        }
+
+        .instruction {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 2rem;
+        }
+
+        svg {
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.2));
+        }
+
+        svg:hover {
+            transform: scale(1.05);
+        }
+
+        polygon {
+            transition: all 0.3s ease;
+        }
+
+        button {
+            margin-top: 2rem;
+            padding: 0.8rem 1.5rem;
+            font-size: 1rem;
+            color: white;
+            background-color: #6366f1;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #4f46e5;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Interactive Polygon</h1>
+        <p class="info">Current sides: <span id="sideCount">3</span></p>
+        <p class="instruction">Click the polygon to add more sides!</p>
+        
+        <svg id="polygonSvg" width="400" height="400">
+            <polygon id="polygon" fill="rgba(99, 102, 241, 0.7)" stroke="rgb(67, 56, 202)" stroke-width="3"/>
+        </svg>
+        
+        <br>
+        <button id="resetBtn">Reset to Triangle</button>
     </div>
-  );
-}
+
+    <script>
+        var sides = 3;
+        var polygon = document.getElementById('polygon');
+        var sideCount = document.getElementById('sideCount');
+        var polygonSvg = document.getElementById('polygonSvg');
+        var resetBtn = document.getElementById('resetBtn');
+
+        function createPolygonPoints(sides, centerX, centerY, radius) {
+            var points = [];
+            for (var i = 0; i < sides; i++) {
+                var angle = (i * 2 * Math.PI / sides) - Math.PI / 2;
+                var x = centerX + radius * Math.cos(angle);
+                var y = centerY + radius * Math.sin(angle);
+                points.push(x + ',' + y);
+            }
+            return points.join(' ');
+        }
+
+        function updatePolygon() {
+            var points = createPolygonPoints(sides, 200, 200, 150);
+            polygon.setAttribute('points', points);
+            sideCount.textContent = sides;
+        }
+
+        polygonSvg.addEventListener('click', () => {
+            sides++;
+            updatePolygon();
+        });
+
+        resetBtn.addEventListener('click', () => {
+            sides = 3;
+            updatePolygon();
+        });
+
+        // Initialize polygon
+        updatePolygon();
+    </script>
+</body>
+</html>
